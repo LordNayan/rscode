@@ -1634,6 +1634,13 @@ impl Workbench {
                 .cursor_pointer()
                 .when(active, |item| item.bg(self.color("list.activeSelectionBackground")).text_color(self.foreground_or("list.activeSelectionForeground")))
                 .child(text_of(value))
+                // selectBoxCustom.ts `selectList.onMouseOver`: the option under the mouse is the focused one.
+                .on_hover(cx.listener(move |workbench, hovered: &bool, _, cx| {
+                    if *hovered && workbench.settings_editor.dropdown != Some(option) {
+                        workbench.settings_editor.dropdown = Some(option);
+                        cx.notify();
+                    }
+                }))
                 .on_click(cx.listener(move |workbench, _, window, cx| workbench.select_enum_option(index, option, window, cx)))
         });
         let description = descriptions.get(highlighted).and_then(Value::as_str).map(str::to_string);
@@ -1648,8 +1655,9 @@ impl Workbench {
             .bg(self.color("settings.dropdownBackground"))
             .text_color(self.color("settings.dropdownForeground"))
             .shadow_lg()
-            // The list paints over the rows below; their mouse-down would refocus the tree and close it before the click.
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            // The list paints over the rows below: they take neither its hover nor its mouse-down, which would refocus the
+            // tree and close the list before the click.
+            .occlude()
             .children(items)
             .when_some(description, |menu, description| menu.child(div().px(px(6.)).py(px(5.)).border_t_1().border_color(self.color("settings.dropdownBorder")).text_size(px(12.)).child(description)));
         div()
