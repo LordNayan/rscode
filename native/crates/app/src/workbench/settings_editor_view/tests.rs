@@ -106,6 +106,26 @@ fn show_hover_on_a_focused_list_row_shows_its_delayed_hover(cx: &mut TestAppCont
     assert!(workbench.update_in(cx, |_, window, cx| window.focused(cx).is_none()), "no lastFocusedElementBeforeOpen without trapFocus");
 }
 
+/// selectBoxCustom.ts `onPointerUp` on an option of the open list: the click selects it, applies the value and closes
+/// the list; the setting rows under the list do not take the mouse-down.
+#[gpui::test]
+fn clicking_an_enum_option_applies_it_and_closes_the_list(cx: &mut TestAppContext) {
+    let (workbench, cx) = settings_editor_window(cx);
+    cx.simulate_input("cursorStyle");
+    cx.executor().advance_clock(SEARCH_DELAY);
+    cx.run_until_parked();
+    let select = cx.debug_bounds("setting-enum-editor.cursorStyle").expect("the select box");
+    cx.simulate_click(select.center(), gpui::Modifiers::none());
+    let block = cx.debug_bounds("setting-enum-option-block").expect("the open list's Block option");
+    cx.simulate_click(block.center(), gpui::Modifiers::none());
+    let (value, dropdown) = workbench.read_with(cx, |workbench, _| {
+        let editor = &workbench.settings_editor;
+        let index = editor.model.index_of("editor.cursorStyle").expect("the setting");
+        (editor.inspections[index].value.clone(), editor.dropdown)
+    });
+    assert_eq!((value, dropdown), (json!("block"), None));
+}
+
 /// settingsTree.ts `selectBox.setEnabled(!hasPolicyValue)`: Focus Setting Control and Space leave a policy setting's
 /// select closed; the policy indicator's hover action "View policy settings" puts `@hasPolicy` before the query.
 #[gpui::test]

@@ -1597,6 +1597,7 @@ impl Workbench {
         let disabled = self.settings_editor.inspections[index].has_policy_value;
         let select = div()
             .id(("setting-enum", index))
+            .debug_selector(|| format!("setting-enum-{}", setting.key))
             .w(px(320.))
             .h(px(26.))
             .px(px(6.))
@@ -1625,6 +1626,7 @@ impl Workbench {
             let active = option == highlighted;
             div()
                 .id(("setting-enum-option", option))
+                .debug_selector(|| format!("setting-enum-option-{}", text_of(value)))
                 .h(px(22.))
                 .pl(px(6.))
                 .flex()
@@ -1646,6 +1648,8 @@ impl Workbench {
             .bg(self.color("settings.dropdownBackground"))
             .text_color(self.color("settings.dropdownForeground"))
             .shadow_lg()
+            // The list paints over the rows below; their mouse-down would refocus the tree and close it before the click.
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .children(items)
             .when_some(description, |menu, description| menu.child(div().px(px(6.)).py(px(5.)).border_t_1().border_color(self.color("settings.dropdownBorder")).text_size(px(12.)).child(description)));
         div()
