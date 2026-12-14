@@ -337,6 +337,7 @@ fn an_opened_or_recent_folder_with_a_trailing_separator_is_sanitized(cx: &mut Te
 
 /// workspacesHistoryMainService.ts `macOSRecentDocumentsUpdater`: 800 ms after a change the Dock's recent documents
 /// (App Exposé, the Dock menu) are the existing folders after the files; Clear Recently Opened empties them.
+#[cfg(target_os = "macos")]
 #[gpui::test]
 fn the_dock_follows_the_recently_opened_list_after_800_ms(cx: &mut TestAppContext) {
     use crate::recently_opened::{Kind, add, clear, entry};

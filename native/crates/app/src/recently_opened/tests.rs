@@ -76,7 +76,9 @@ fn workspace_entries_carry_the_workspace_id() {
 }
 
 /// `updateMacOSRecentDocuments`: up to 7 existing `file` folders and workspaces, files up to 10 entries in all
-/// without git files or a workspace's own file, added files first, then folders, each oldest first.
+/// without git files or a workspace's own file, added files first, then folders, each oldest first. Posix paths: on
+/// Windows `file:///f1` is `\f1`.
+#[cfg(unix)]
 #[test]
 fn the_dock_gets_existing_folders_after_files_most_recent_last() {
     let folders = (0..9).map(|index| entry(Kind::Folder, Path::new(&format!("/f{index}")), None));
